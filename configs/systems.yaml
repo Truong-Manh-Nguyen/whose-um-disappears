@@ -1,0 +1,23 @@
+# S1 to S4 as listed in the project plan. Raw output is stored; nothing is normalised at this stage.
+S1:
+  kind: whisper
+  model: openai/whisper-large-v3
+  revision: 06f233fe06e710322aca913c1bc4249a0d71fce1
+  prompt: null
+S2:
+  kind: whisper
+  model: openai/whisper-large-v3
+  revision: 06f233fe06e710322aca913c1bc4249a0d71fce1
+  # Repeated for every 30-second window. Transformers only allows that together with
+  # conditioning on the previous window, so S2 differs from S1 in both respects.
+  prompt: "Um, so, uh, I was, um, thinking about it, and, uh, I'm not sure."
+S3:
+  kind: crisperwhisper
+  model: nyralabs/CrisperWhisper2.0_large
+  revision: f4334f6e8193f2691212d49b20fa12d370e13896
+S4:
+  kind: ctc
+  model: facebook/wav2vec2-large-robust-ft-swbd-300h
+  revision: 828a8386883f64170e04fae06dd866e0fe97de6b
+  chunk_seconds: 30
+  stride_seconds: 5
