@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nghe kiểm um/uh</title>
+<style>
+  :root { color-scheme: light dark; --line: #8886; --accent: #2563eb; }
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 1.4rem; margin: 0 0 8px; }
+  audio { width: 100%; margin: 12px 0; }
+  .row { display: flex; gap: 16px; align-items: center; margin: 14px 0; }
+  .row > span { width: 3em; font-weight: 600; font-size: 1.2rem; }
+  button { font: inherit; min-width: 48px; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; background: none; color: inherit; cursor: pointer; }
+  button.main { background: var(--accent); border-color: var(--accent); color: #fff; padding: 0 22px; }
+  button:disabled { opacity: .4; cursor: default; }
+  output { min-width: 2ch; text-align: center; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  progress { width: 100%; }
+  textarea { width: 100%; height: 160px; font: 13px/1.4 monospace; box-sizing: border-box; }
+  .nav { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .nav button { padding: 0 18px; }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+<h1>Nghe kiểm “um” và “uh”</h1>
+<details open>
+  <summary>Cách đếm</summary>
+  <ul>
+    <li><b>um</b>: tiếng ngập ngừng kết thúc bằng âm “m” (um, ừm, erm).</li>
+    <li><b>uh</b>: tiếng ngập ngừng không có âm “m” (uh, ờ, er).</li>
+    <li>Không đếm “mm”, “hmm”, “ah”, “eh”, “uh huh” (đồng ý) và “uh oh”.</li>
+    <li>Nghe lại bao nhiêu lần cũng được. Không nghe thấy tiếng nào thì để 0 và bấm “Lưu, sang đoạn sau”.</li>
+  </ul>
+</details>
+<section id="work">
+  <div id="place"></div>
+  <progress id="bar" value="0"></progress>
+  <audio id="player" controls></audio>
+  <div class="row"><span>um</span><button data-kind="um" data-step="-1" aria-label="Bớt um">−</button><output id="um">0</output><button data-kind="um" data-step="1" aria-label="Thêm um">+</button></div>
+  <div class="row"><span>uh</span><button data-kind="uh" data-step="-1" aria-label="Bớt uh">−</button><output id="uh">0</output><button data-kind="uh" data-step="1" aria-label="Thêm uh">+</button></div>
+  <label><input type="checkbox" id="unsure"> Tôi không chắc</label>
+  <div class="nav"><button id="back">Đoạn trước</button><button id="next" class="main">Lưu, sang đoạn sau</button></div>
+</section>
+<section id="result">
+  <h2 id="summary"></h2>
+  <p>Sao chép khung dưới đây rồi dán vào thread, hoặc tải file CSV về và gửi lên.</p>
+  <textarea id="csv" readonly></textarea>
+  <div class="nav"><button id="copy" class="main">Sao chép</button><button id="download">Tải CSV</button></div>
+</section>
+<script>
+const CLIPS = /*CLIPS*/[];
+const KEY = "whose-um-listening-v1";
+const $ = id => document.getElementById(id);
+let answers = {}, at = 0, now;
+try { answers = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const firstOpen = () => CLIPS.findIndex((_, i) => !answers[i + 1]);
+function csv() {
+  return "clip,um,uh,unsure\n" + CLIPS.map((_, i) => answers[i + 1] ? `${i + 1},${answers[i + 1].um},${answers[i + 1].uh},${answers[i + 1].unsure ? 1 : 0}\n` : "").join("");
+}
+function drawCounts() { $("um").value = now.um; $("uh").value = now.uh; }
+function drawResult() {
+  const done = Object.keys(answers).length;
+  $("summary").textContent = `Đã nghe ${done}/${CLIPS.length} đoạn`;
+  $("csv").value = csv();
+  $("bar").max = CLIPS.length; $("bar").value = done;
+}
+function show(i) {
+  at = Math.max(0, Math.min(CLIPS.length - 1, i));
+  now = { um: 0, uh: 0, unsure: false, ...answers[at + 1] };
+  $("place").textContent = `Đoạn ${at + 1} trên ${CLIPS.length}` + (answers[at + 1] ? " (đã lưu)" : "");
+  $("player").src = "data:audio/mpeg;base64," + CLIPS[at];
+  $("unsure").checked = now.unsure; $("back").disabled = at === 0;
+  drawCounts(); drawResult();
+}
+document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => {
+  now[b.dataset.kind] = Math.max(0, now[b.dataset.kind] + Number(b.dataset.step)); drawCounts();
+}));
+$("next").addEventListener("click", () => {
+  answers[at + 1] = { um: now.um, uh: now.uh, unsure: $("unsure").checked };
+  try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch {}
+  if (at === CLIPS.length - 1) { show(at); $("result").scrollIntoView(); } else { show(at + 1); $("player").play().catch(() => {}); }
+});
+$("back").addEventListener("click", () => show(at - 1));
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("csv").value); } catch { $("csv").select(); document.execCommand("copy"); }
+  $("copy").textContent = "Đã sao chép";
+  setTimeout(() => $("copy").textContent = "Sao chép", 1500);
+});
+$("download").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv()], { type: "text/csv" })); a.download = "nghe_kiem.csv"; a.click();
+});
+show(firstOpen() < 0 ? CLIPS.length - 1 : firstOpen());
+</script>
+</body>
+</html>

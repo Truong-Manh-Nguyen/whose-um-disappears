@@ -1,0 +1,45 @@
+{
+  "systems": {
+    "S1": {
+      "speakers": 20,
+      "filled_pauses": 1109,
+      "kept_rate": 0.09648331830477908,
+      "swapped_rate": 0.004508566275924256,
+      "invented_per_100_words": 0.08444723254355065,
+      "wer_without_filled_pauses": 0.19775888142400277,
+      "audio_seconds_per_compute_second": 18.062241182838804,
+      "main_set_hours_at_this_speed": 1.5023376077964985
+    },
+    "S2": {
+      "speakers": 20,
+      "filled_pauses": 1109,
+      "kept_rate": 0.7385031559963932,
+      "swapped_rate": 0.034265103697024346,
+      "invented_per_100_words": 1.008541234377262,
+      "wer_without_filled_pauses": 0.2110965118873491,
+      "audio_seconds_per_compute_second": 14.769770023652722,
+      "main_set_hours_at_this_speed": 1.837238099619274
+    },
+    "S4": {
+      "speakers": 20,
+      "filled_pauses": 1109,
+      "kept_rate": 0.7339945897204689,
+      "swapped_rate": 0.04418394950405771,
+      "invented_per_100_words": 0.7576123148192829,
+      "wer_without_filled_pauses": 0.3337382551999405,
+      "audio_seconds_per_compute_second": 55.89118366082165,
+      "main_set_hours_at_this_speed": 0.4855074169611982
+    },
+    "S3": {
+      "speakers": 20,
+      "filled_pauses": 1109,
+      "kept_rate": 0.8737601442741209,
+      "swapped_rate": 0.04508566275924256,
+      "invented_per_100_words": 2.2342324952950827,
+      "wer_without_filled_pauses": 0.16530728611448545,
+      "audio_seconds_per_compute_second": 10.227781265352228,
+      "main_set_hours_at_this_speed": 2.653125199498969
+    }
+  },
+  "primary": "S2"
+}
