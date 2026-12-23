@@ -1,0 +1,21 @@
+[project]
+name = "whose-um-disappears"
+version = "0.1.0"
+description = "Do speech recognisers miss filled pauses more often for non-native English speakers?"
+requires-python = ">=3.12,<3.13"
+dependencies = ["huggingface_hub>=0.34,<1.0", "numpy", "pyarrow", "pyyaml", "soundfile"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+asr = ["torch==2.9.0", "transformers==4.57.6", "crisperwhisper==2.2.0", "jiwer==4.0.0"]
+acoustics = ["praat-parselmouth==0.4.7"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,21 @@
+# Reference counts from the project plan (sections 3.2 to 3.4). Never edit these to make a check pass.
+all:
+  segments: 19014
+  conversations: 61
+  backchannel_uh_excluded: 113
+  segments_over_75_words: 614
+  longest_segment_words: 1594
+  groups:
+    N1: {speakers: 30, words: 70836, um: 838, uh: 627}
+    N2: {speakers: 18, words: 68088, um: 796, uh: 566}
+    L2: {speakers: 74, words: 165707, um: 2003, uh: 4602}
+pilot:
+  conversations: 10
+  speakers: {N1: 5, N2: 3, L2: 12}
+  filled_pauses: 1109
+main:
+  conversations: 51
+  groups:
+    N1: {speakers: 25, um: 666, uh: 545, speakers_5_um: 23, speakers_5_uh: 18}
+    N2: {speakers: 15, um: 726, uh: 554, speakers_5_um: 14, speakers_5_uh: 13}
+    L2: {speakers: 62, um: 1739, uh: 4093, speakers_5_um: 52, speakers_5_uh: 57}

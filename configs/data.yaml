@@ -1,0 +1,11 @@
+dataset:
+  repo_id: edinburghcstr/edacc
+  revision: d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66
+
+# Speaker groups come from the `l1` column. Every value not listed is L2.
+groups:
+  N1: [Southern British English, Mainstream US English, Irish English, Scottish English, South African English, English]
+  N2: [Jamaican English, Nigerian English, Indian English, Kenyan English, Ghanain English]
+
+# Conversations drawn with seed 20261223, before any model was run.
+pilot_conversations: [EDACC-C07, EDACC-C16, EDACC-C20, EDACC-C41, EDACC-C42, EDACC-C49, EDACC-C53, EDACC-C54, EDACC-C59, EDACC-C63]
