@@ -9,7 +9,7 @@ from whose_um.pilot import choose, pooled
 from whose_um.run_asr import batches, check_same_run, read_done, run
 from whose_um.segments import Segment, iter_audio, load_segments
 from whose_um.data import load_config
-from whose_um.table import load_outputs, speaker_table
+from whose_um.table import has_loop, load_outputs, speaker_table
 
 from test_data import dataset, wav  # noqa: F401
 
@@ -136,3 +136,19 @@ def test_main_set_stays_closed(tmp_path):
     (tmp_path / "PROTOCOL.md").write_text("v2")
     with pytest.raises(ProtocolNotLocked):
         require_locked_protocol(tmp_path)
+
+
+@pytest.mark.parametrize("text, loop", [
+    ("and and and and and and", True), ("no no no no no", False), ("so " + "i am not sure " * 6, True),
+    ("i am not sure " * 5, False), ("", False),
+])
+def test_loops(text, loop):
+    assert has_loop(text.split()) is loop
+
+
+def test_loop_bounds():
+    segments = [segment(0, "EDACC-C01-A", "N1", "UM YES"), segment(1, "EDACC-C01-A", "N1", "UM NO")]
+    table = speaker_table(segments, {"0": "um yes", "1": "um " * 8}, loops="drop")
+    assert (table[0].n["um"], table[0].missed["um"]) == (1, 0)
+    table = speaker_table(segments, {"0": "um yes", "1": "um " * 8}, loops="missed")
+    assert (table[0].n["um"], table[0].missed["um"]) == (2, 1)

@@ -53,6 +53,7 @@ numpy==2.5.5
     #   crisperwhisper
     #   ctranslate2-crisperwhisper
     #   praat-parselmouth
+    #   scipy
     #   soundfile
     #   soxr
     #   transformers
@@ -133,6 +134,8 @@ safetensors==0.8.0
     # via
     #   accelerate
     #   transformers
+scipy==1.18.1
+    # via whose-um-disappears (pyproject.toml)
 setuptools==84.2.1
     # via
     #   ctranslate2-crisperwhisper

@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.stats import t as student
 
 from .table import Speaker
 
@@ -56,6 +57,26 @@ class Sample:
         """Unweighted mean over kinds of the group difference in miss rate."""
         return np.mean([self.miss_rate(group, [k]) - self.miss_rate(base, [k]) for k in kinds], axis=0)
 
+    def log_odds_difference(self, group: str, kinds: Sequence[str], base: str = "N1") -> np.ndarray:
+        """Like `difference`, on the log-odds scale, so that kinds with different base rates compare."""
+        with np.errstate(divide="ignore", invalid="ignore"):
+            logit = lambda g, k: (lambda r: np.log(r / (1 - r)))(self.miss_rate(g, [k]))
+            return np.mean([logit(group, k) - logit(base, k) for k in kinds], axis=0)
+
+    def paired_gap(self, group: str, base: str = "N1") -> dict[str, float | int]:
+        """Mean gap within conversations that pair the two groups: same call, same transcriber. Descriptive only."""
+        gaps = []
+        for c in range(self.counts.shape[1]):
+            pair = {s.group: s for s, i in zip(self.speakers, self.index) if i == c}
+            if set(pair) == {group, base} and all(sum(s.n[k] for k in FILLED) for s in pair.values()):
+                rate = {g: sum(s.missed[k] for k in FILLED) / sum(s.n[k] for k in FILLED) for g, s in pair.items()}
+                gaps.append(rate[group] - rate[base])
+        return {"conversations": len(gaps), "mean_gap": float(np.mean(gaps)) if gaps else float("nan")}
+
+    def df(self, *groups: str) -> int:
+        """Conversations that contain the rarest group, minus one."""
+        return min(len({s.conversation for s in self.speakers if s.group == g}) for g in groups) - 1
+
     def decomposition(self, group: str, base: str = "N1") -> dict[str, np.ndarray]:
         """Split the gap in filled pauses lost per 100 words into a rate-of-use part and a miss-rate part."""
         use, miss = {}, {}
@@ -78,24 +99,33 @@ class Sample:
 
 @dataclass(frozen=True)
 class Interval:
+    """Estimate with a t interval built on the bootstrap standard error.
+
+    Simulations on the main set's speakers and token counts gave 93% coverage for the plain
+    percentile interval and 95% for this one, because the N1 speakers sit in only 17 conversations.
+    """
+
     estimate: float
+    se: float
+    df: int
     low95: float
     high95: float
     low90: float
     high90: float
-    p: float  # two-sided, from the share of draws on either side of zero
-    unusable_draws: int  # draws in which a group had no tokens
+    p: float
+    unusable_draws: int  # draws in which a group had no tokens, or a rate of exactly 0 or 1 on the log-odds scale
 
     @classmethod
-    def of(cls, values: np.ndarray) -> Interval:
+    def of(cls, values: np.ndarray, df: int) -> Interval:
         estimate, draws = float(values[0]), values[1:]
         good = draws[np.isfinite(draws)]
-        if not np.isfinite(estimate) or len(good) == 0:
-            raise ValueError("A group has no tokens of this kind")
-        low95, low90, high90, high95 = np.quantile(good, [0.025, 0.05, 0.95, 0.975])
-        tail = min(int((good <= 0).sum()), int((good >= 0).sum()))
-        p = min(1.0, 2 * (tail + 1) / (len(good) + 1))
-        return cls(estimate, *map(float, (low95, high95, low90, high90)), p, len(draws) - len(good))
+        if not np.isfinite(estimate) or len(good) < 2 or df < 1:
+            raise ValueError("Too few tokens or conversations for an interval")
+        se = float(good.std(ddof=1))
+        half95, half90 = (float(student.ppf(q, df)) * se for q in (0.975, 0.95))
+        p = float(2 * student.sf(abs(estimate) / se, df)) if se > 0 else float(estimate == 0)
+        return cls(estimate, se, df, estimate - half95, estimate + half95, estimate - half90, estimate + half90,
+                   p, len(draws) - len(good))
 
 
 def holm(p_values: dict[str, float]) -> dict[str, float]:
@@ -107,24 +137,37 @@ def holm(p_values: dict[str, float]) -> dict[str, float]:
     return adjusted
 
 
-def read_h1(h1: Interval, margin: float) -> str:
-    """The reading fixed in section 6 of the plan. `margin` is a proportion, for example 0.10."""
+def read_h1(
+    h1: Interval, margin: float, miss_rates: Sequence[float], by_type: Sequence[float], low: float = 0.20, high: float = 0.80,
+) -> str:
+    """The reading fixed in the protocol. All arguments except the interval are proportions.
+
+    Near 0% or 100% missed, a gap is small whatever the cause, so the margin is only used when both groups'
+    `miss_rates` lie between `low` and `high`. The gaps for "um" and "uh" (`by_type`) must each be inside
+    the margin too, so that two opposite gaps cannot cancel out.
+    """
     if h1.low95 > 0:
         return "L2 missed more often"
     if h1.high95 < 0:
         return "N1 missed more often"
-    if h1.low90 > -margin and h1.high90 < margin:
+    inside = h1.low90 > -margin and h1.high90 < margin and all(abs(gap) < margin for gap in by_type)
+    if inside and all(low <= rate <= high for rate in miss_rates):
         return "any difference is smaller than the margin"
     return "inconclusive"
 
 
+def general_claim(readings: dict[str, str], primary: str = "S2", replication: str = "S4") -> bool:
+    """A claim about recognisers in general needs the same significant direction in two unlike systems."""
+    return readings[primary] == readings[replication] and readings[primary].endswith("missed more often")
+
+
 def confirmatory(sample: Sample) -> dict[str, Interval]:
-    """H1, H3 and H4. H2 needs the acoustic measurements and is computed elsewhere."""
-    h1 = sample.difference("L2", FILLED)
+    """H1 and H4 in proportions; H3 in log-odds, because "a" and "the" have other base rates than "um" and "uh"."""
+    l2, n2 = sample.df("L2", "N1"), sample.df("N2", "N1")
     return {
-        "H1": Interval.of(h1),
-        "H3": Interval.of(h1 - sample.difference("L2", ARTICLES)),
-        "H4": Interval.of(sample.difference("N2", FILLED)),
+        "H1": Interval.of(sample.difference("L2", FILLED), l2),
+        "H3": Interval.of(sample.log_odds_difference("L2", FILLED) - sample.log_odds_difference("L2", ARTICLES), l2),
+        "H4": Interval.of(sample.difference("N2", FILLED), n2),
     }
 
 

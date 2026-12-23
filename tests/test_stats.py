@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from whose_um.glmm import mixed_model
-from whose_um.stats import Interval, Sample, confirmatory, holm, read_h1, weight, with_minimum
+from whose_um.stats import Interval, Sample, confirmatory, general_claim, holm, read_h1, weight, with_minimum
 from whose_um.table import Speaker
 
 
@@ -76,19 +76,65 @@ def test_holm():
     assert holm({"H2": 0.01, "H3": 0.04, "H4": 0.03}) == pytest.approx({"H2": 0.03, "H4": 0.06, "H3": 0.06})
 
 
-@pytest.mark.parametrize("low95, high95, low90, high90, reading", [
-    (0.01, 0.2, 0.02, 0.19, "L2 missed more often"),
-    (-0.2, -0.01, -0.19, -0.02, "N1 missed more often"),
-    (-0.05, 0.08, -0.04, 0.07, "any difference is smaller than the margin"),
-    (-0.05, 0.13, -0.04, 0.11, "inconclusive"),
+@pytest.mark.parametrize("low95, high95, low90, high90, rates, reading", [
+    (0.01, 0.2, 0.02, 0.19, (0.3, 0.4), "L2 missed more often"),
+    (-0.2, -0.01, -0.19, -0.02, (0.3, 0.2), "N1 missed more often"),
+    (-0.05, 0.08, -0.04, 0.07, (0.3, 0.3), "any difference is smaller than the margin"),
+    (-0.05, 0.08, -0.04, 0.07, (0.3, 0.9), "inconclusive"),
+    (-0.05, 0.08, -0.04, 0.07, (0.15, 0.3), "inconclusive"),
+    (-0.05, 0.13, -0.04, 0.11, (0.3, 0.3), "inconclusive"),
 ])
-def test_reading(low95, high95, low90, high90, reading):
-    assert read_h1(Interval(0, low95, high95, low90, high90, 1, 0), 0.10) == reading
+def test_reading(low95, high95, low90, high90, rates, reading):
+    assert read_h1(Interval(0, 0.03, 16, low95, high95, low90, high90, 1, 0), 0.10, rates, (0.01, 0.02)) == reading
+
+
+def test_opposite_gaps_do_not_count_as_equivalence():
+    h1 = Interval(0.02, 0.03, 16, -0.05, 0.08, -0.04, 0.07, 1, 0)
+    assert read_h1(h1, 0.10, (0.3, 0.3), (0.12, -0.08)) == "inconclusive"
+
+
+@pytest.mark.parametrize("s2, s4, allowed", [
+    ("L2 missed more often", "L2 missed more often", True), ("L2 missed more often", "N1 missed more often", False),
+    ("L2 missed more often", "inconclusive", False), ("inconclusive", "inconclusive", False),
+])
+def test_general_claim(s2, s4, allowed):
+    assert general_claim({"S2": s2, "S4": s4}) is allowed
+
+
+def test_paired_gap_uses_mixed_conversations_only():
+    people = [person("a", "c1", "N1", um=(10, 2), uh=(0, 0)), person("b", "c1", "L2", um=(5, 3), uh=(5, 3)),
+              person("c", "c2", "L2", um=(10, 10), uh=(0, 0)), person("d", "c2", "L2", um=(10, 10), uh=(0, 0))]
+    assert Sample(people, draws=5).paired_gap("L2") == {"conversations": 1, "mean_gap": pytest.approx(0.4)}
+
+
+def test_interval_by_hand():
+    draws = np.array([0.1, 0.0, 0.1, 0.2, np.nan])
+    i = Interval.of(draws, df=16)
+    assert i.se == pytest.approx(0.1) and i.unusable_draws == 1
+    assert (i.low95, i.high95) == pytest.approx((0.1 - 0.2120, 0.1 + 0.2120), abs=1e-4)
+    assert (i.low90, i.high90) == pytest.approx((0.1 - 0.1746, 0.1 + 0.1746), abs=1e-4)
+    assert i.p == pytest.approx(0.3322, abs=1e-3)
+
+
+def test_log_odds_gap_ignores_base_rate():
+    # The same odds ratio of 4 at different base rates: 20% to 50%, and 50% to 80%.
+    people = [
+        person("a", "c1", "N1", um=(10, 2), uh=(10, 2), a=(10, 5), the=(10, 5)),
+        person("b", "c2", "L2", um=(10, 5), uh=(10, 5), a=(10, 8), the=(10, 8)),
+    ]
+    sample = Sample(people, draws=5)
+    assert sample.log_odds_difference("L2", ("um", "uh"))[0] == pytest.approx(np.log(4))
+    assert sample.log_odds_difference("L2", ("a", "the"))[0] == pytest.approx(np.log(4))
+
+
+def test_df_counts_conversations_of_the_rarer_group():
+    people = [person(str(i), f"c{i // 2}", g) for i, g in enumerate(["N1", "N1", "N1", "L2", "L2", "L2", "L2", "L2"])]
+    assert Sample(people, draws=5).df("L2", "N1") == 1
 
 
 def test_empty_group_is_an_error():
     with pytest.raises(ValueError):
-        Interval.of(Sample([person("a", "c1", "N1", um=(5, 1), uh=(5, 1))], draws=5).difference("L2", ("um", "uh")))
+        Interval.of(Sample([person("a", "c1", "N1", um=(5, 1), uh=(5, 1))], draws=5).difference("L2", ("um", "uh")), df=5)
 
 
 def test_minimum():
@@ -117,9 +163,9 @@ def test_interval_finds_a_large_gap_and_covers_zero():
     assert confirmatory(Sample(simulate(rng, 1.5)))["H1"].low95 > 0
     covered = sum(
         i.low95 <= 0 <= i.high95
-        for i in (Interval.of(Sample(simulate(rng, 0.0), draws=500).difference("L2", ("um", "uh"))) for _ in range(300))
+        for i in (Interval.of(Sample(simulate(rng, 0.0), draws=500).difference("L2", ("um", "uh")), 15) for _ in range(300))
     )
-    assert covered / 300 > 0.89
+    assert 0.91 < covered / 300 < 0.985
 
 
 @pytest.mark.skipif(not has_lme4(), reason="needs R with lme4")
