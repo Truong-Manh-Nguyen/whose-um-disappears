@@ -30,5 +30,7 @@ def test_full_report_on_made_up_output(monkeypatch):
     assert report["tests"]["H3"]["low95"] > 0
     assert report["groups"]["N1"]["segments_with_loops"] == 1
     assert report["within_mixed_conversations"]["conversations"] == 4
+    assert report["unmarked_pauses"]["tipping_point"]["added_to"] == "N1"
+    assert report["unmarked_pauses"]["all_in_L2"]["estimate"] > report["unmarked_pauses"]["all_in_N1"]["estimate"]
     robust = report["robustness_H1"]
     assert robust["loops_counted_as_missed"]["estimate"] < robust["without_repetition_loops"]["estimate"]

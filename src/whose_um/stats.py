@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -72,6 +72,41 @@ class Sample:
                 rate = {g: sum(s.missed[k] for k in FILLED) / sum(s.n[k] for k in FILLED) for g, s in pair.items()}
                 gaps.append(rate[group] - rate[base])
         return {"conversations": len(gaps), "mean_gap": float(np.mean(gaps)) if gaps else float("nan")}
+
+    def unmarked(self, group: str, extra: float, base: str = "N1") -> np.ndarray:
+        """`difference` if one group had `extra` more filled pauses per marked one that the reference leaves out
+        and the recogniser missed. Positive `extra` adds them to `group`, negative to `base`."""
+        rates = {g: np.mean([self.miss_rate(g, [k]) for k in FILLED], axis=0) for g in (group, base)}
+        changed = group if extra > 0 else base
+        rates[changed] = (rates[changed] + abs(extra)) / (1 + abs(extra))
+        return rates[group] - rates[base]
+
+    def tipping_point(self, group: str, base: str = "N1") -> dict[str, float | str] | None:
+        """Smallest number of such pauses, per marked one, that removes a significant H1 result.
+
+        They are added to the group with the lower miss rate. None if H1 is not significant."""
+        df = self.df(group, base)
+        h1 = Interval.of(self.difference(group, FILLED, base), df)
+        if h1.low95 <= 0 <= h1.high95:
+            return None
+        side = 1 if h1.estimate < 0 else -1
+
+        def smallest(gone: Callable[[Interval], bool]) -> float:
+            low, high = 0.0, 1.0
+            while not gone(Interval.of(self.unmarked(group, side * high, base), df)):
+                low, high = high, 2 * high
+                if high > 1e6:
+                    return float("inf")
+            for _ in range(40):
+                middle = (low + high) / 2
+                low, high = (low, middle) if gone(Interval.of(self.unmarked(group, side * middle, base), df)) else (middle, high)
+            return high
+
+        return {
+            "added_to": group if side > 0 else base,
+            "interval_reaches_zero": smallest(lambda i: i.high95 >= 0 if side > 0 else i.low95 <= 0),
+            "estimate_reaches_zero": smallest(lambda i: i.estimate * side >= 0),
+        }
 
     def df(self, *groups: str) -> int:
         """Conversations that contain the rarest group, minus one."""

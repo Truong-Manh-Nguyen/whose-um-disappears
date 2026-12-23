@@ -24,6 +24,10 @@ from .stats import ARTICLES, FILLED, Interval, Sample, confirmatory, general_cla
 from .table import Speaker, has_loop, load_outputs, speaker_table
 
 
+# Unmarked filled pauses per marked one that the listening check cannot exclude (PROTOCOL.md, section 9).
+UNMARKED_UPPER = {"L2": 0.42, "N1": 0.62}
+
+
 def analyse(segments: list[Segment], outputs: dict[str, str], margin: float) -> dict:
     speakers = speaker_table(segments, outputs)
     sample = Sample(speakers)
@@ -84,6 +88,11 @@ def analyse(segments: list[Segment], outputs: dict[str, str], margin: float) -> 
         "groups": groups,
         "gap_by_word_log_odds": {k: float(sample.log_odds_difference("L2", [k])[0]) for k in (*FILLED, *ARTICLES)},
         "within_mixed_conversations": sample.paired_gap("L2"),
+        "unmarked_pauses": {
+            "all_in_L2": asdict(Interval.of(sample.unmarked("L2", UNMARKED_UPPER["L2"]), gap_df)),
+            "all_in_N1": asdict(Interval.of(sample.unmarked("L2", -UNMARKED_UPPER["N1"]), gap_df)),
+            "tipping_point": sample.tipping_point("L2"),
+        },
         "robustness_H1": {name: check() for name, check in checks.items()},
     }
 

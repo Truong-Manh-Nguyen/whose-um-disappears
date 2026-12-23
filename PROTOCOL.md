@@ -1,6 +1,6 @@
 # Protocol: whose "um" disappears?
 
-**Status: DRAFT, not locked.** It is locked when its SHA-256 is recorded in `configs/protocol.sha256`. Until then the code refuses to run any recogniser on the main set. No result split by speaker group has been computed or seen.
+**Status: LOCKED on 2026-12-23 (UTC), after approval by the author.** The SHA-256 of this file is recorded in `configs/protocol.sha256`, and the code refuses to run any recogniser on the main set unless it matches. At the time of locking, no recogniser had been run on the main set and no recogniser result split by speaker group had been computed or seen.
 
 ## 1. Question
 
@@ -101,9 +101,24 @@ For every group and system the report also gives: "um" and "uh" swaps, deletions
 
 ## 9. Check of the reference transcripts
 
-One listener (the author) counts "um" and "uh" in 102 clips from the main set, 34 per group, without seeing the transcript, group or recogniser output. If the transcripts leave out filled pauses more often in one group, H1 is recomputed under the worst case that this check supports. The sample can only reveal large errors. The listener hears the accent, so blinding to group is incomplete.
+One listener (the author) counted "um" and "uh" in 102 clips of 1 to 10 seconds from the main set, 34 per group, without seeing the transcript, group or recogniser output. The listener hears the accent, so blinding to group is incomplete.
 
-**Result: pending. The protocol is not locked before this is filled in.**
+| | N1 | N2 | L2 |
+|---|---|---|---|
+| Clips with a filled pause in the transcript | 20 | 20 | 20 |
+| ... in which the listener heard one | 9 | 11 | 8 |
+| Clips without one in the transcript | 14 | 14 | 14 |
+| ... in which the listener heard one | 0 | 1 | 1 |
+
+**What it shows.** No sign that the transcripts leave out filled pauses more often in one group.
+
+**What it does not show.** The listener heard a filled pause in only 28 of the 60 clips whose transcript has one. In the pilot, at least one of S2, S3 and S4 also produced 994 of 1,109 transcribed filled pauses (90%), so most of these marks are probably real and the listener missed them. The check is therefore weak, and it does not validate the transcripts. The listener also wrote "uh" for 10 of the 12 single "um" that they heard, one more reason for the pooled check in section 8.
+
+**Worst case.** The 95% upper limits on clips with an unmarked pause, scaled to all clips of 1 to 10 seconds in the group and divided by the listener's detection rate (28/60), allow up to 0.62 unmarked filled pauses per marked one in N1 and 0.42 in L2, at one per clip. H1 is recomputed twice, with all of these missed by the recogniser: once with them only in N1, once only in L2. These are extreme bounds and are expected to be wide.
+
+**Tipping point.** If H1 is significant, the report gives the smallest number of unmarked and missed filled pauses per marked one, all in the group with the lower miss rate, that would bring the interval, and the estimate, to 0.
+
+Neither calculation replaces the primary result. If a more reliable listener repeats the check later, the result is reported beside this one.
 
 ## 10. Exploratory
 

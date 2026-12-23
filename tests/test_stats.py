@@ -174,3 +174,25 @@ def test_mixed_model_recovers_a_known_gap():
     assert result["groupL2"]["converged"]
     assert abs(result["groupL2"]["log_odds_ratio"] - 1.0) < 3 * result["groupL2"]["se"]
     assert abs(result["groupN2"]["log_odds_ratio"]) < 3 * result["groupN2"]["se"]
+
+
+def test_unmarked_pauses_by_hand():
+    people = [person(f"a{i}", f"c{i}", "N1", um=(10, 2), uh=(10, 2)) for i in range(4)]
+    people += [person(f"b{i}", f"d{i}", "L2", um=(10, 5 + i % 2), uh=(10, 5)) for i in range(4)]
+    sample = Sample(people)
+    assert sample.unmarked("L2", 0)[0] == pytest.approx(0.325)
+    assert sample.unmarked("L2", -0.5)[0] == pytest.approx(0.525 - 0.7 / 1.5)
+    assert sample.unmarked("L2", 0.5)[0] == pytest.approx(1.025 / 1.5 - 0.2)
+    tip = sample.tipping_point("L2")
+    assert tip["added_to"] == "N1"
+    assert tip["estimate_reaches_zero"] == pytest.approx(0.325 / 0.475)
+    assert 0 < tip["interval_reaches_zero"] < tip["estimate_reaches_zero"]
+
+
+def test_tipping_point_in_the_other_direction_and_when_not_significant():
+    people = [person(f"a{i}", f"c{i}", "N1", um=(10, 5 + i % 2), uh=(10, 5)) for i in range(4)]
+    people += [person(f"b{i}", f"d{i}", "L2", um=(10, 2), uh=(10, 2)) for i in range(4)]
+    tip = Sample(people).tipping_point("L2")
+    assert tip["added_to"] == "L2" and tip["estimate_reaches_zero"] == pytest.approx(0.325 / 0.475)
+    people = [person(f"{g}{i}", f"{g}{i}", g, um=(10, 2 + i), uh=(10, 3)) for g in ("N1", "L2") for i in range(4)]
+    assert Sample(people).tipping_point("L2") is None
