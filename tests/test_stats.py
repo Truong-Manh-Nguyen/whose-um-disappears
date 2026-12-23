@@ -1,4 +1,5 @@
 import shutil
+import subprocess
 
 import numpy as np
 import pytest
@@ -6,6 +7,12 @@ import pytest
 from whose_um.glmm import mixed_model
 from whose_um.stats import Interval, Sample, confirmatory, holm, read_h1, weight, with_minimum
 from whose_um.table import Speaker
+
+
+def has_lme4():
+    if shutil.which("Rscript") is None:
+        return False
+    return subprocess.run(["Rscript", "-e", "library(lme4)"], capture_output=True).returncode == 0
 
 
 def person(name, conversation, group, **counts):
@@ -115,7 +122,7 @@ def test_interval_finds_a_large_gap_and_covers_zero():
     assert covered / 300 > 0.89
 
 
-@pytest.mark.skipif(shutil.which("Rscript") is None, reason="needs R with lme4")
+@pytest.mark.skipif(not has_lme4(), reason="needs R with lme4")
 def test_mixed_model_recovers_a_known_gap():
     result = mixed_model(simulate(np.random.default_rng(2), 1.0))
     assert result["groupL2"]["converged"]
