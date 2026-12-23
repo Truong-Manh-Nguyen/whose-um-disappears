@@ -1,0 +1,74 @@
+{
+  "all": {
+    "segments": 19014,
+    "conversations": 61,
+    "backchannel_uh_excluded": 113,
+    "segments_over_75_words": 614,
+    "longest_segment_words": 1594,
+    "share_of_pauses_in_long_segments": 0.3113,
+    "groups": {
+      "N1": {
+        "speakers": 30,
+        "words": 70836,
+        "um": 838,
+        "uh": 627,
+        "speakers_5_um": 28,
+        "speakers_5_uh": 23
+      },
+      "L2": {
+        "speakers": 74,
+        "words": 165707,
+        "um": 2003,
+        "uh": 4602,
+        "speakers_5_um": 63,
+        "speakers_5_uh": 69
+      },
+      "N2": {
+        "speakers": 18,
+        "words": 68088,
+        "um": 796,
+        "uh": 566,
+        "speakers_5_um": 17,
+        "speakers_5_uh": 14
+      }
+    }
+  },
+  "pilot": {
+    "conversations": 10,
+    "speakers": {
+      "L2": 12,
+      "N2": 3,
+      "N1": 5
+    },
+    "filled_pauses": 1109
+  },
+  "main": {
+    "conversations": 51,
+    "groups": {
+      "N1": {
+        "speakers": 25,
+        "words": 61257,
+        "um": 666,
+        "uh": 545,
+        "speakers_5_um": 23,
+        "speakers_5_uh": 18
+      },
+      "L2": {
+        "speakers": 62,
+        "words": 141272,
+        "um": 1739,
+        "uh": 4093,
+        "speakers_5_um": 52,
+        "speakers_5_uh": 57
+      },
+      "N2": {
+        "speakers": 15,
+        "words": 61666,
+        "um": 726,
+        "uh": 554,
+        "speakers_5_um": 14,
+        "speakers_5_uh": 13
+      }
+    }
+  }
+}
