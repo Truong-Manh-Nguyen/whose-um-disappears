@@ -8,6 +8,7 @@
 #show figure.caption: set align(left)
 #show link: set text(fill: rgb("#1f5fae"))
 #set table(stroke: none, inset: (x: 4pt, y: 2.6pt))
+#show table: set par(justify: false)
 #let rule = table.hline(stroke: 0.6pt)
 
 #let main = json("../results/main.json").systems
@@ -58,11 +59,48 @@ The study can separate a gap in the miss rate from a gap in use. It cannot show 
 
 *Speakers.* EdAcc contains almost 40 hours of video calls between friends, with speakers of many English varieties @sanabria2023. Professional transcribers wrote down the speech, including hesitations. I first separated speakers whose first language is English from all others (*L2*), and then split the first set by variety: *N1*, from the UK, US, Ireland and South Africa, and *N2*, from Jamaica, Nigeria, India, Kenya and Ghana. The main comparison is L2 with N1. N2 is compared with N1 separately, which keeps a gap between native varieties visible. Ten of the 61 conversations, drawn at random, served as a pilot. The other 51 form the main set, with 25 N1, 15 N2 and 62 L2 speakers. Their most common first languages are Vietnamese (8), Spanish (8) and Bulgarian (5).
 
-*Recognisers.* S1 is Whisper large-v3 without a prompt @radford2023. S2 is the same model with the prompt “Um, so, uh, I was, um, thinking about it, and, uh, I’m not sure.” Repeating the prompt in every 30-second window also made the model condition on its own earlier output, so S2 differs from S1 in two ways. S3 is CrisperWhisper 2.0 in verbatim mode @wagner2026. S4 is wav2vec 2.0 fine-tuned on Switchboard telephone calls @hsu2021. The primary system was the first in the order S1, S2, S4, S3 that kept between 10% and 90% of filled pauses in the pilot, so that there was room to see a difference. S1 kept 9.6%, 4 of 1,109 filled pauses too few, so S2 became the primary system.
+#place(top + center, scope: "parent", float: true)[
+  #set text(size: 9.2pt)
+  #figure(
+  table(
+    columns: (auto, 1.15fr, 1.25fr, 1.45fr), align: left,
+    rule,
+    [], [Model], [Type], [Why it is included],
+    table.hline(stroke: 0.3pt),
+    [S1], [Whisper large-v3 @radford2023], [Transformer encoder-decoder, writes text token by token], [Widely used; tends to leave filled pauses out],
+    [*S2, primary*], [Whisper large-v3 with a prompt], [Same model and weights as S1], [The prompt contains “um” and “uh”, so the model writes more of them],
+    [S3], [CrisperWhisper 2.0 large, verbatim mode @wagner2026], [Whisper-type model trained further], [Made to write every word as spoken, including fillers],
+    [S4], [wav2vec 2.0 large, Switchboard version @hsu2021], [Transformer encoder with a CTC output layer, writes characters], [Different design; fine-tuned on 300 hours of telephone calls],
+    rule,
+  ),
+  caption: [The four recognisers. All are published models used as they are. No model was trained for this study.],
+) <models>
+]
 
-*Scoring.* The recognisers transcribed each segment of the corpus separately. Reference and output were aligned word by word with minimum edit distance. A filled pause is _kept_ if it is paired with any “um” or “uh”, and _missed_ if it is deleted or paired with another word. Spellings such as “umm”, “erm” and “er” count; “mm” and “hmm” do not.
+*Recognisers.* I trained no model. I ran four published recognisers on the same audio and compared what they wrote (@models). S2 uses the prompt “Um, so, uh, I was, um, thinking about it, and, uh, I’m not sure.” Repeating the prompt in every 30-second window also made the model condition on its own earlier output, so S2 differs from S1 in two ways. S1, S2 and S4 used greedy decoding, S3 the default settings of its software, and S1 to S3 were told that the language is English.
+
+*Primary system.* All four systems are reported. One was chosen in advance to answer the question, so that I could not pick a system after seeing its result. The rule was to take the first in the order S1, S2, S4, S3 that kept between 10% and 90% of filled pauses in the pilot. A system that drops or keeps almost everything leaves little room to see a difference. S1 kept 9.6%, 4 of 1,109 filled pauses too few, so S2 became the primary system. Had S1 reached 10%, the main result of this paper would have been inconclusive.
+
+*Scoring.* The professional transcript is treated as the correct answer. The recognisers transcribed each segment of the corpus separately, and each output was aligned with the transcript word by word, with as few edits as possible. A filled pause is _kept_ if it is paired with any “um” or “uh”, and _missed_ if it is deleted or paired with another word. Spellings such as “umm”, “erm” and “er” count; “mm” and “hmm” do not. @measures defines the measures. The question is about filled pauses, so the miss rate is the main one. The usual word error rate would hide them, because they are only a few words in every hundred.
+
+#figure(
+  table(
+    columns: (auto, 1fr), align: left,
+    rule,
+    [Measure], [Definition],
+    table.hline(stroke: 0.3pt),
+    [*Miss rate* (main)], [missed ÷ filled pauses in the transcript, which is 1 − recall],
+    [Precision], [matched ÷ filled pauses in the output],
+    [Extra output], [unmatched filled pauses in the output, per 100 words],
+    [Word error rate], [wrong, missing and added words ÷ words in the transcript, with filled pauses removed],
+    rule,
+  ),
+  caption: [How the output is scored. Lower is better, except for precision.],
+) <measures>
 
 *Main test (H1).* L2 speakers use relatively more “uh”, and recognisers may treat the two words differently. I therefore computed the L2 minus N1 difference in mean miss rate for each word and took the plain average of the two. A speaker with _n_ filled pauses has weight _n_ / (1 + 0.15 (_n_ − 1)), so that talkative speakers count more, but not in proportion. Standard errors come from 2,000 bootstrap draws of whole conversations. Intervals use a t distribution with 16 degrees of freedom, because N1 speakers sit in only 17 conversations. Two secondary tests, adjusted together with Holm’s method, ask whether the gap differs from the gap for “a” and “the” (H3) and whether N2 differs from N1 (H4). A test of vowel quality (H2) was optional and was not run.
+
+*Reading the result.* If the 95% interval for H1 lies entirely above or below zero, one group was missed more often. If it contains zero, the result is inconclusive, unless the difference can be called small under the rule below.
 
 *Locked protocol.* The groups, tests, primary system, a 10-point margin and the wording allowed for each outcome were fixed before any recogniser was run on the main set. The difference may be called smaller than 10 points only if its 90% interval lies within ±10, both groups’ miss rates are between 20% and 80%, and the estimates for “um” and “uh” are each within ±10. The margin is a judgement, not a value taken from a downstream task. It is wide: 10 points is about 40% of S2’s miss rate.
 
@@ -99,11 +137,11 @@ The study can separate a gap in the miss rate from a gap in use. It cannot show 
 
 The answer therefore depends on the question. For the same word, the average gap is close to zero. If “um” and “uh” are pooled, it is +4.5 points (−1.1 to 10.1).
 
-*Filled pauses that are not in the transcript.* A miss rate says nothing about extra output. S2 wrote 2.4 filled pauses per 100 words with no counterpart in the transcript for L2 speakers and 0.8 for N1, so 56% and 65% of the filled pauses it wrote were matched. Many come from segments where S2 repeats a phrase over and over. Without those segments the rates are 0.8 and 0.4. Some may be real filled pauses that the transcriber left out.
+*Filled pauses that are not in the transcript.* A miss rate says nothing about extra output. S2 wrote 2.4 filled pauses per 100 words with no counterpart in the transcript for L2 speakers and 0.8 for N1, so its precision was 56% and 65%. Many come from segments where S2 repeats a phrase over and over. Without those segments the rates are 0.8 and 0.4. Some may be real filled pauses that the transcriber left out.
 
 *Other systems.* S3 and S4 also showed no clear difference. Neither met the conditions for the margin: S3 missed fewer than 20% in both groups, and the interval for S4 is too wide (@gaps). S1 is different. It missed most filled pauses in every group, and the gap was +5.9 points (−0.1 to 11.8; p = 0.053). Near the ceiling a small gap in points is a large one in relative terms: S1 kept 6.4% of L2 filled pauses and 12.3% of N1’s. Three of its eight robustness checks exclude zero: pooling “um” and “uh”, the log-odds scale and a mixed model. Under the protocol it is still inconclusive.
 
-*Secondary tests.* All four systems missed “a” and “the” more often for L2 than for N1 speakers. In S2 the gap for “um” and “uh” was smaller than this, by 0.51 on the log-odds scale (95% interval 0.04 to 0.98), but the difference did not pass the adjustment for two tests (p = 0.074). It did in S4 (p = 0.023), which is not the primary system. The N2 to N1 difference in S2 was +3.3 points (−6.7 to 13.3), which is inconclusive.
+*Other words and secondary tests.* S2 recognised the other words of L2 speakers less well: its word error rate without filled pauses was 22.5% for L2, 18.2% for N1 and 26.3% for N2. All four systems also missed “a” and “the” more often for L2 than for N1 speakers. In S2 the gap for “um” and “uh” was smaller than this, by 0.51 on the log-odds scale (95% interval 0.04 to 0.98), but the difference did not pass the adjustment for two tests (p = 0.074). It did in S4 (p = 0.023), which is not the primary system. The N2 to N1 difference in S2 was +3.3 points (−6.7 to 13.3), which is inconclusive.
 
 *Robustness.* For S2, all eight checks of H1 kept zero inside the 95% interval, and the 90% interval stayed within ±10 points in all six that are measured in points. Appendix A has the rest.
 
@@ -196,7 +234,7 @@ The protocol asks for these results whatever they show. The tables are generated
       [“#k” #if w == "swapped" [written as “#(if k == "um" { "uh" } else { "um" })”] else if w == "replaced" [replaced by another word] else [deleted], % of all],
       ..three(g => share(g.outcomes, k, w))))).flatten(),
     [Extra filled pauses per 100 words], ..three(g => num(g.invented_per_100_words, digits: 2)),
-    [Filled pauses in output that match, %], ..three(g => num(100 * g.output_pauses_matched, digits: 0)),
+    [Precision for filled pauses, %], ..three(g => num(100 * g.output_pauses_matched, digits: 0)),
     [Segments with repetition loops], ..three(g => str(g.segments_with_loops)),
     [Word error rate without filled pauses, %], ..three(g => pct(g.wer_without_filled_pauses)),
     rule,

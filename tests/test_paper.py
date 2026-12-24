@@ -66,7 +66,9 @@ def paper_claims():
     matched = {g: fmt(100 * S2["groups"][g]["output_pauses_matched"], 0) for g in ("L2", "N1")}
     alone = {g: fmt(EXTRA["added_after_the_results"]["invented_per_100_words_without_loops"][g]) for g in ("L2", "N1")}
     yield f"wrote {extra['L2']} filled pauses per 100 words with no counterpart in the transcript for L2 speakers and {extra['N1']} for N1"
-    yield f"{matched['L2']}% and {matched['N1']}% of the filled pauses it wrote were matched"
+    yield f"its precision was {matched['L2']}% and {matched['N1']}%"
+    wer = {g: fmt(100 * S2["groups"][g]["wer_without_filled_pauses"]) for g in ("N1", "N2", "L2")}
+    yield f"{wer['L2']}% for L2, {wer['N1']}% for N1 and {wer['N2']}% for N2"
     yield f"Without those segments the rates are {alone['L2']} and {alone['N1']}"
     yield " and ".join(f"from {fmt(100 * isolated[g]['missed'])}% to {fmt(100 * isolated[g]['missed_or_isolated'])}% for {g}" for g in ("N1", "L2"))
 

@@ -16,6 +16,8 @@ Two explanations lead to different answers. **A:** filled pauses carry the sound
 
 The main set has 102 speakers and 8,323 filled pauses in unscripted video calls ([EdAcc](https://groups.inf.ed.ac.uk/edacc/)). The protocol was locked before any recogniser was run on it.
 
+No model was trained. Four published recognisers were run on the same audio. The main measure is the miss rate: missed filled pauses ÷ filled pauses in the professional transcript, which is 1 − recall. Precision, extra filled pauses and word error rate are in the paper.
+
 | System | N1 missed | L2 missed | L2 minus N1, points (95% interval) | Reading fixed in the protocol |
 |---|---|---|---|---|
 | **S2, primary:** Whisper large-v3 with a prompt | 24.3% | 24.0% | **−0.3 (−7.0 to 6.4)** | Any difference is smaller than 10 points |
