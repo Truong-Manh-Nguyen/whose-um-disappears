@@ -4,7 +4,7 @@
 
 **For Whisper with a prompt, I found no sign of this on the EdAcc corpus. Measured against the transcripts, the average gap met the criterion set in advance for a gap smaller than 10 points. Gaps of several points remain possible.** It missed 24.0% of filled pauses from second-language (L2) speakers and 24.3% from speakers of UK, US, Irish and South African English. L2 speakers still lost about twice as many per 100 words, mostly because they said "uh" more often, and this system misses "uh" more often than "um". The result does not extend to speech recognisers in general, and on another corpus the same models did miss more from non-native speakers (see Limits).
 
-Paper (preprint, not peer reviewed): [paper/paper.pdf](paper/paper.pdf)
+Paper (preprint, not peer reviewed): [paper/paper.pdf](paper/paper.pdf). Vietnamese translation: [paper/vi/paper_vi.pdf](paper/vi/paper_vi.pdf)
 
 ## Why this question
 
@@ -53,7 +53,7 @@ S2 also wrote more filled pauses that are not in the transcript for L2 speakers:
 | `tests/` | Tests on made-up data, and a check of the paper's numbers against `results/` |
 | `notebooks/` | The Colab notebook used for the main run |
 | `results/` | Aggregate results only |
-| `paper/` | Paper, references and figures |
+| `paper/` | Paper, references and figures; `paper/vi/` has the Vietnamese translation |
 
 Audio, listening clips, segment-level transcripts, recogniser output and model weights are not included.
 
