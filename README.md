@@ -2,13 +2,13 @@
 
 > For the same filled pause ("um" or "uh"), do speech recognisers miss it more often when the speaker is not a native English speaker?
 
-**For Whisper with a prompt, I found no sign of this, and an average difference larger than 10 points can be ruled out.** It missed 24.0% of filled pauses from second-language (L2) speakers and 24.3% from speakers of UK, US, Irish and South African English. L2 speakers still lost about twice as many per 100 words, because they produced about twice as many. The result does not extend to speech recognisers in general.
+**For Whisper with a prompt, I found no sign of this. Measured against the transcripts, an average difference larger than 10 points can be ruled out, but smaller ones cannot.** It missed 24.0% of filled pauses from second-language (L2) speakers and 24.3% from speakers of UK, US, Irish and South African English. L2 speakers still lost about twice as many per 100 words, mostly because they said "uh" more often, and this system misses "uh" more often than "um". The result does not extend to speech recognisers in general.
 
 Draft paper: [paper/paper.pdf](paper/paper.pdf)
 
 ## Why this question
 
-"Um" can show that a speaker is undecided, or is looking for a word, sometimes in a second language. Speech recognisers often drop it. If they drop it more often for some speakers, a voice assistant that relies on hesitation will serve those speakers worse.
+"Um" can show that a speaker is undecided, or is looking for a word, sometimes in a second language. Speech recognisers often drop it. If they drop it more often for some speakers, a voice assistant that relies on hesitation may serve those speakers worse.
 
 Two explanations lead to different answers. **A:** filled pauses carry the sounds of the first language, so recognisers miss them at different rates. **B:** recognisers miss everyone's at the same rate, and L2 speakers lose more only because they produce more.
 
@@ -25,14 +25,17 @@ The main set has 102 speakers and 8,323 filled pauses in unscripted video calls 
 
 N1: English varieties from the UK, US, Ireland and South Africa (25 speakers). L2: any first language other than English (62 speakers). A third group, N2, has 15 speakers of English varieties from Jamaica, Nigeria, India, Kenya and Ghana. With S2 its miss rate was 27.6%, and the comparison with N1 was inconclusive.
 
-With S2, L2 speakers lost 0.99 filled pauses per 100 words and N1 speakers 0.44. The excess of 0.55 splits into 0.63 from producing more and −0.08 from the miss rate.
+With S2, L2 speakers lost 0.99 filled pauses per 100 words and N1 speakers 0.44. The excess of 0.55 splits into 0.63 from using more filled pauses and −0.08 from the miss rate. Looking at the two words separately, a check added after the results, almost all of the 0.63 comes from "uh": L2 speakers said "uh" 2.8 times per 100 words against 0.9. They said "um" about as often as N1 speakers. If the two words are pooled, the gap in the miss rate is +4.5 points (−1.1 to 10.1).
+
+S2 also wrote more filled pauses that are not in the transcript for L2 speakers: 2.4 per 100 words against 0.8 for N1. Results for every system and check are in Appendix A of the paper.
 
 ![Difference in miss rate between L2 and N1 speakers for four systems](paper/figures/gaps.png)
 
 ## Limits
 
 - **One system.** The main result concerns Whisper with one particular prompt.
-- **Default Whisper leans the other way.** S1 missed somewhat more L2 filled pauses. Its main estimate just includes zero, but three of its eight robustness checks do not.
+- **A wide margin.** 10 points is about 40% of the miss rate, and the margin was a judgement made before the main run.
+- **Default Whisper leans the other way.** S1 kept 6.4% of L2 filled pauses and 12.3% of N1's. The interval for the main estimate just includes zero, but three of its eight robustness checks do not.
 - **The transcripts may be incomplete.** The listening check found no sign of a difference between groups, but it was weak: the listener heard a filled pause in only 28 of 60 clips whose transcript has one. In the extreme cases that it cannot exclude, the gap for S2 could be anywhere from −29 to +22 points.
 - **Observational data.** Recording quality, topic and speaking style also differ between speakers.
 
@@ -65,14 +68,14 @@ python -m whose_um.pilot                       # pooled results, picks the prima
 for s in S1 S2 S3 S4; do python -m whose_um.run_asr $s --subset main; done
 python -m whose_um.analyse --margin 0.10       # results/main.json
 python -m whose_um.explore                     # results/exploratory.json
-python -m whose_um.figures && typst compile paper/paper.typ
+python -m whose_um.figures && typst compile --root . paper/paper.typ
 ```
 
 The recognisers need a GPU. On a Colab T4 the main set took about 8 hours. The mixed-model check needs R with `lme4`. `typst` is the [Typst](https://typst.app) command-line tool.
 
 ## Use of AI tools
 
-The wording of the question came from a suggestion by an AI tool. The author chose the question, set the speaker groups, did the listening check and approved the protocol. Claude (Anthropic) proposed H2 to H4 and the 10-point margin, made the remaining design choices at the author's request, wrote the code, ran the models and the analysis, and drafted the paper and this page. Gemini (Google) commented on the design before the protocol was locked.
+The wording of the question came from a suggestion by an AI tool. The author chose the question, set the speaker groups, did the listening check and approved the protocol. Claude (Anthropic) proposed H2 to H4 and the 10-point margin, made the remaining design choices at the author's request, wrote the code, ran the models and the analysis, and drafted and revised the paper and this page. Gemini (Google) commented on the design before the protocol was locked and reviewed a draft of the paper.
 
 ## Licences
 

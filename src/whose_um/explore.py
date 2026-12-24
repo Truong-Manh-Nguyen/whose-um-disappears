@@ -1,4 +1,4 @@
-"""Exploratory results for S2 (PROTOCOL.md, section 10) and one check added after the results (DEVIATIONS.md).
+"""Exploratory results for S2 (PROTOCOL.md, section 10) and checks added after the results (DEVIATIONS.md).
 
 Usage: python -m whose_um.explore --data data/edacc --out outputs
 """
@@ -54,6 +54,22 @@ def isolated_matches(segments: list[Segment], outputs: dict[str, str]) -> dict:
             for g in ("N1", "N2", "L2")}
 
 
+def losses_by_type(speakers: list[Speaker]) -> dict:
+    """Use per 100 words and the loss decomposition of L2 against N1, for "um" and "uh" separately."""
+    sample = Sample(speakers)
+    df = sample.df("L2", "N1")
+    words = {g: sum(s.words for s in speakers if s.group == g) for g in ("N1", "N2", "L2")}
+    return {k: {
+        "used_per_100_words": {g: 100 * sum(s.n[k] for s in speakers if s.group == g) / words[g] for g in words},
+        **{name: asdict(Interval.of(v, df)) for name, v in sample.decomposition("L2", kinds=[k]).items()},
+    } for k in FILLED}
+
+
+def invented_per_100_words(speakers: list[Speaker]) -> dict[str, float]:
+    return {g: 100 * sum(s.invented for s in speakers if s.group == g) / sum(s.words for s in speakers if s.group == g)
+            for g in ("N1", "N2", "L2")}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, default=Path("data/edacc"))
@@ -78,7 +94,12 @@ def main() -> None:
             **{f"women_vs_men_in_{g}": compare(speakers, members(g, lambda r: r["gender"] == "female"),
                                                members(g, lambda r: r["gender"] == "male")) for g in ("N1", "L2")},
         },
-        "added_after_the_results": {"isolated_matches": isolated_matches(segments, outputs)},
+        "added_after_the_results": {
+            "isolated_matches": isolated_matches(segments, outputs),
+            "losses_by_type": losses_by_type(speakers),
+            "invented_per_100_words": invented_per_100_words(speakers),
+            "invented_per_100_words_without_loops": invented_per_100_words(speaker_table(segments, outputs, loops="drop")),
+        },
     }
     args.results.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=1))

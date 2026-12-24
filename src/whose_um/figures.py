@@ -1,6 +1,6 @@
-"""Draw the two figures of the paper from results/main.json.
+"""Draw the two figures of the paper from the result files.
 
-Usage: python -m whose_um.figures --results results/main.json --out paper/figures
+Usage: python -m whose_um.figures --results results --out paper/figures
 """
 
 from __future__ import annotations
@@ -62,21 +62,22 @@ def gaps(report: dict, path: Path) -> None:
     save(figure, path)
 
 
-def losses(report: dict, path: Path) -> None:
+def losses(report: dict, extra: dict, path: Path) -> None:
     """Filled pauses lost per 100 words, and what the L2 excess over N1 is made of, for the primary system."""
-    parts = {k: v["estimate"] for k, v in report["systems"]["S2"]["decomposition_L2_vs_N1"].items()}
-    intervals = report["systems"]["S2"]["decomposition_L2_vs_N1"]
-    figure, (left, right) = plt.subplots(1, 2, figsize=(6.3, 1.75), layout="constrained", width_ratios=[1, 1.15])
+    intervals = dict(report["systems"]["S2"]["decomposition_L2_vs_N1"])
+    for kind, value in extra["added_after_the_results"]["losses_by_type"].items():
+        intervals[f"more_{kind}"] = value["gap_from_more_filled_pauses"]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(6.3, 1.85), layout="constrained", width_ratios=[1, 1.15])
     for axis, rows, color, title in (
         (left, [("N1", "lost_per_100_words_N1"), ("L2", "lost_per_100_words_L2")], BLUE, "Lost per 100 words"),
-        (right, [("L2 minus N1", "gap"), ("from more\nfilled pauses", "gap_from_more_filled_pauses"),
-                 ("from a higher\nmiss rate", "gap_from_higher_miss_rate")], ORANGE, "Where the L2 excess comes from"),
+        (right, [("L2 minus N1", "gap"), ("from using\nmore “uh”", "more_uh"), ("from using\nmore “um”", "more_um"),
+                 ("from the\nmiss rate", "gap_from_higher_miss_rate")], ORANGE, "Where the L2 excess comes from"),
     ):
         for y, (_, key) in enumerate(rows):
-            low, high = intervals[key]["low95"], intervals[key]["high95"]
-            axis.barh(y, parts[key], height=0.5, color=color)
+            low, middle, high = (intervals[key][k] for k in ("low95", "estimate", "high95"))
+            axis.barh(y, middle, height=0.5, color=color)
             axis.plot([low, high], [y, y], color=INK, linewidth=1)
-            axis.text(high + 0.04, y, f"{parts[key]:.2f}".replace("-", "−"), va="center")
+            axis.text(high + 0.04, y, f"{middle:.2f}".replace("-", "−"), va="center")
         axis.set_yticks(range(len(rows)), [name for name, _ in rows])
         axis.invert_yaxis()
         axis.axvline(0, color=MUTED, linewidth=0.8)
@@ -95,14 +96,14 @@ def save(figure, path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--results", type=Path, default=Path("results/main.json"))
+    parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--out", type=Path, default=Path("paper/figures"))
     args = parser.parse_args()
-    report = json.loads(args.results.read_text(encoding="utf-8"))
+    report, extra = (json.loads((args.results / name).read_text(encoding="utf-8")) for name in ("main.json", "exploratory.json"))
     args.out.mkdir(parents=True, exist_ok=True)
     with plt.rc_context(STYLE):
         gaps(report, args.out / "gaps")
-        losses(report, args.out / "losses")
+        losses(report, extra, args.out / "losses")
 
 
 if __name__ == "__main__":

@@ -112,20 +112,23 @@ class Sample:
         """Conversations that contain the rarest group, minus one."""
         return min(len({s.conversation for s in self.speakers if s.group == g}) for g in groups) - 1
 
-    def decomposition(self, group: str, base: str = "N1") -> dict[str, np.ndarray]:
-        """Split the gap in filled pauses lost per 100 words into a rate-of-use part and a miss-rate part."""
+    def decomposition(self, group: str, base: str = "N1", kinds: Sequence[str] = FILLED) -> dict[str, np.ndarray]:
+        """Split the gap in filled pauses lost per 100 words into a rate-of-use part and a miss-rate part.
+
+        Each part is computed for "um" and "uh" separately and summed, so the use part also holds
+        the effect of using relatively more of the type that is missed more often."""
         use, miss = {}, {}
         for g in (group, base):
             mask = self._mask(g)
             words = self._total(np.array([s.words for s in self.speakers], dtype=float) * mask)
-            for k in FILLED:
+            for k in kinds:
                 n = self._total(np.array([s.n[k] for s in self.speakers], dtype=float) * mask)
                 lost = self._total(np.array([s.missed[k] for s in self.speakers], dtype=float) * mask)
                 use[g, k] = 100 * np.divide(n, words, out=np.full_like(n, np.nan), where=words > 0)
                 miss[g, k] = np.divide(lost, n, out=np.zeros_like(n), where=n > 0)
-        by_use = sum((use[group, k] - use[base, k]) * (miss[group, k] + miss[base, k]) / 2 for k in FILLED)
-        by_miss = sum((miss[group, k] - miss[base, k]) * (use[group, k] + use[base, k]) / 2 for k in FILLED)
-        lost = {g: sum(use[g, k] * miss[g, k] for k in FILLED) for g in (group, base)}
+        by_use = sum((use[group, k] - use[base, k]) * (miss[group, k] + miss[base, k]) / 2 for k in kinds)
+        by_miss = sum((miss[group, k] - miss[base, k]) * (use[group, k] + use[base, k]) / 2 for k in kinds)
+        lost = {g: sum(use[g, k] * miss[g, k] for k in kinds) for g in (group, base)}
         return {
             f"lost_per_100_words_{group}": lost[group], f"lost_per_100_words_{base}": lost[base],
             "gap": lost[group] - lost[base], "gap_from_more_filled_pauses": by_use, "gap_from_higher_miss_rate": by_miss,

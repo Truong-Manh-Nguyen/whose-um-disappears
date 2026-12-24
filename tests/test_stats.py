@@ -72,6 +72,17 @@ def test_decomposition_is_all_use_when_miss_rates_match():
     assert d["gap_from_higher_miss_rate"] == pytest.approx(0)
 
 
+def test_decomposition_by_type_sums_to_the_total():
+    people = [
+        person("a", "c1", "N1", um=(10, 5), uh=(10, 2), words=1000),
+        person("b", "c2", "L2", um=(20, 10), uh=(60, 30), words=1000),
+    ]
+    sample = Sample(people, draws=5)
+    total, um, uh = (sample.decomposition("L2", kinds=k) for k in (("um", "uh"), ("um",), ("uh",)))
+    assert um["gap"][0] == pytest.approx(0.5) and uh["gap"][0] == pytest.approx(2.8)
+    assert all(um[k][0] + uh[k][0] == pytest.approx(total[k][0]) for k in total)
+
+
 def test_holm():
     assert holm({"H2": 0.01, "H3": 0.04, "H4": 0.03}) == pytest.approx({"H2": 0.03, "H4": 0.06, "H3": 0.06})
 
