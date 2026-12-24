@@ -13,6 +13,7 @@
 
 #let main = json("../results/main.json").systems
 #let extra = json("../results/exploratory.json")
+#let regrouped = json("../results/groupings.json").systems
 #let num(x, digits: 1, sign: false) = {
   let s = str(calc.round(calc.abs(x), digits: digits))
   if digits > 0 {
@@ -151,6 +152,8 @@ The answer therefore depends on the question. For the same word, the average gap
 
 *It is about one system.* The protocol allows a statement about recognisers in general only if S2 and S4 agree on a clear difference. They do not. The main result concerns Whisper with one particular prompt, which is not how it is usually run. For Whisper as shipped, the S1 estimate is the relevant one, and it leans the other way.
 
+*The groups are a choice.* I set them before any result, but other splits are possible. After seeing the results, I repeated the main test without the two South African speakers, and with N1 and N2 together as one native group. For S2 the gap stayed small: −1.1 points (−8.1 to 6.0) and −1.6 (−7.0 to 3.8). For S1 both intervals exclude zero: +6.8 points (0.6 to 13.1) and +4.6 (0.5 to 8.7). These checks were added later, so S1 remains inconclusive under the protocol. They are one more reason to test default Whisper on new speakers.
+
 *Chance matches.* Some extra filled pauses could match a real one by chance. After seeing the results, I counted a kept filled pause as missed if neither neighbouring word matched. The raw miss rate rose from 22.6% to 25.0% for N1 and from 24.5% to 27.9% for L2. This widens the raw gap by one point. The check cannot catch an extra filled pause next to a correct word.
 
 *Observational data.* Recording quality, topic and speaking style also differ between speakers. In the eight conversations between an L2 and an N1 speaker, the mean gap was +0.9 points.
@@ -179,7 +182,7 @@ With a prompted Whisper, L2 speakers lost about twice as many filled pauses per 
 
 = Appendix A. All planned results
 
-The protocol asks for these results whatever they show. The tables are generated from the result files. Intervals are 95%.
+The protocol asks for these results whatever they show. Rows marked “added later” were not planned. The tables are generated from the result files. Intervals are 95%.
 
 #let checks = (
   ("um_and_uh_pooled", [“um” and “uh” pooled]),
@@ -198,6 +201,8 @@ The protocol asks for these results whatever they show. The tables are generated
     [“uh” only], ..systems.map(s => points(main.at(s).h1_by_type.uh)),
     ..checks.map(((key, name)) => (name, ..systems.map(s => points(main.at(s).robustness_H1.at(key))))).flatten(),
     [Conversations between L2 and N1 (8), mean], ..systems.map(s => num(100 * main.at(s).within_mixed_conversations.mean_gap, sign: true)),
+    [Added later: without South African speakers (points)], ..systems.map(s => points(regrouped.at(s).without_south_african.gap)),
+    [Added later: L2 minus all native speakers (points)], ..systems.map(s => points(regrouped.at(s).all_native_together.gap)),
     table.hline(stroke: 0.3pt),
     [Log-odds scale], ..systems.map(s => odds(main.at(s).robustness_H1.log_odds_scale)),
     [Mixed model, log odds ratio (p)], ..systems.map(s => {

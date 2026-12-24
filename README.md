@@ -70,6 +70,7 @@ python -m whose_um.pilot                       # pooled results, picks the prima
 for s in S1 S2 S3 S4; do python -m whose_um.run_asr $s --subset main; done
 python -m whose_um.analyse --margin 0.10       # results/main.json
 python -m whose_um.explore                     # results/exploratory.json
+python -m whose_um.groupings                   # results/groupings.json
 python -m whose_um.figures && typst compile --root . paper/paper.typ
 ```
 

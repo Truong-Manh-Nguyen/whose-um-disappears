@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAIN = json.loads((ROOT / "results/main.json").read_text())["systems"]
 EXTRA = json.loads((ROOT / "results/exploratory.json").read_text())
 S2 = MAIN["S2"]
+REGROUPED = json.loads((ROOT / "results/groupings.json").read_text())["systems"]
 
 
 def fmt(value, digits=1, sign=False):
@@ -61,6 +62,9 @@ def paper_claims():
     yield f"{h4[0]} points ({h4[1]} to {h4[2]})"
     yield f"{pooled[0]} points ({pooled[1]} to {pooled[2]})"
     yield f"mean gap was {fmt(100 * S2['within_mixed_conversations']['mean_gap'], sign=True)} points"
+    for s in ("S2", "S1"):
+        first, second = (points(REGROUPED[s][name]["gap"]) for name in ("without_south_african", "all_native_together"))
+        yield f"{first[0]} points ({first[1]} to {first[2]}) and {second[0]} ({second[1]} to {second[2]})"
     yield f"as low as {fmt(100 * unmarked['all_in_N1']['estimate'], 0)} points or as high as {fmt(100 * unmarked['all_in_L2']['estimate'], 0, True)}"
     extra = {g: fmt(S2["groups"][g]["invented_per_100_words"]) for g in ("L2", "N1")}
     matched = {g: fmt(100 * S2["groups"][g]["output_pauses_matched"], 0) for g in ("L2", "N1")}
