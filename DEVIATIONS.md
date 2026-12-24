@@ -14,3 +14,4 @@ Not deviations, but worth knowing:
 - **H2 was not run.** The protocol made it exploratory and optional. Nothing is claimed about vowel quality.
 - **The gender comparison** covers speakers recorded as female or male. One speaker with another entry is not in it.
 - **The last notebook cell was started twice**, because the browser tab was closed before its output was saved. All segments were already finished, so the second start transcribed nothing.
+- **A closely related study was found after the results.** The literature search was repeated on 2026-12-24, after the analysis. It found the released tables of a preregistered study that compares native and non-native speakers in AMI with the same four models (doi:10.5281/zenodo.24483975). The paper discusses it. No analysis here was changed because of it.

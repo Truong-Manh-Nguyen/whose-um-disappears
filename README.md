@@ -2,9 +2,9 @@
 
 > For the same filled pause ("um" or "uh"), do speech recognisers miss it more often when the speaker is not a native English speaker?
 
-**For Whisper with a prompt, I found no sign of this. Measured against the transcripts, an average difference larger than 10 points can be ruled out, but smaller ones cannot.** It missed 24.0% of filled pauses from second-language (L2) speakers and 24.3% from speakers of UK, US, Irish and South African English. L2 speakers still lost about twice as many per 100 words, mostly because they said "uh" more often, and this system misses "uh" more often than "um". The result does not extend to speech recognisers in general.
+**For Whisper with a prompt, I found no sign of this on the EdAcc corpus. Measured against the transcripts, the average gap met the criterion set in advance for a gap smaller than 10 points. Gaps of several points remain possible.** It missed 24.0% of filled pauses from second-language (L2) speakers and 24.3% from speakers of UK, US, Irish and South African English. L2 speakers still lost about twice as many per 100 words, mostly because they said "uh" more often, and this system misses "uh" more often than "um". The result does not extend to speech recognisers in general, and on another corpus the same models did miss more from non-native speakers (see Limits).
 
-Draft paper: [paper/paper.pdf](paper/paper.pdf)
+Paper (preprint, not peer reviewed): [paper/paper.pdf](paper/paper.pdf)
 
 ## Why this question
 
@@ -35,10 +35,11 @@ S2 also wrote more filled pauses that are not in the transcript for L2 speakers:
 
 ## Limits
 
+- **Another corpus points the other way.** A preregistered study ran the same four models on AMI meetings and released its [tables](https://zenodo.org/records/24483975) in November 2026. For filled pauses of the same type, Whisper with a different prompt kept 7.5 points fewer from non-native speakers (95% interval 2.4 to 12.2). I found it after my analysis was finished. Section 4 of the paper compares the two.
 - **One system.** The main result concerns Whisper with one particular prompt.
 - **A wide margin.** 10 points is about 40% of the miss rate, and the margin was a judgement made before the main run.
 - **Default Whisper leans the other way.** S1 kept 6.4% of L2 filled pauses and 12.3% of N1's. The interval for the main estimate just includes zero, but three of its eight robustness checks do not.
-- **The transcripts may be incomplete.** The listening check found no sign of a difference between groups, but it was weak: the listener heard a filled pause in only 28 of 60 clips whose transcript has one. In the extreme cases that it cannot exclude, the gap for S2 could be anywhere from −29 to +22 points.
+- **The transcripts may be incomplete.** The listening check found no sign of a difference between groups, but it was weak: the listener heard a filled pause in only 28 of 60 clips whose transcript has one, and nothing shows which of the two was wrong in the others. In the extreme cases that it cannot exclude, the gap for S2 could be anywhere from −29 to +22 points.
 - **Observational data.** Recording quality, topic and speaking style also differ between speakers.
 
 ## What is in the repository
@@ -52,7 +53,7 @@ S2 also wrote more filled pauses that are not in the transcript for L2 speakers:
 | `tests/` | Tests on made-up data, and a check of the paper's numbers against `results/` |
 | `notebooks/` | The Colab notebook used for the main run |
 | `results/` | Aggregate results only |
-| `paper/` | Draft paper, references and figures |
+| `paper/` | Paper, references and figures |
 
 Audio, listening clips, segment-level transcripts, recogniser output and model weights are not included.
 
@@ -78,7 +79,7 @@ The recognisers need a GPU. On a Colab T4 the main set took about 8 hours. The m
 
 ## Use of AI tools
 
-The wording of the question came from a suggestion by an AI tool. The author chose the question, set the speaker groups, did the listening check and approved the protocol. Claude (Anthropic) proposed H2 to H4 and the 10-point margin, made the remaining design choices at the author's request, wrote the code, ran the models and the analysis, and drafted and revised the paper and this page. Gemini (Google) commented on the design before the protocol was locked and reviewed a draft of the paper.
+The author proposed the research direction, chose the question, set the speaker groups and approved the protocol. The author also listened to 102 short clips, without seeing the transcript or the speaker's group, to check the reference transcripts. H2 to H4, the 10-point margin and the wording of the question were suggested by AI tools and accepted by the author. At the author's request, Claude (Anthropic) made the remaining design choices, wrote the code, ran the models and the analysis, and drafted and revised the paper and this page. Other AI tools were used for feedback on the design and on drafts.
 
 ## Licences
 

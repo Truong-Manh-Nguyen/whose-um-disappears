@@ -47,7 +47,10 @@ def paper_claims():
     yield f"[“uh” only], {by_word('uh')}"
     for s, name in (("S2", "[*S2, primary*]"), ("S1", "[S1]"), ("S3", "[S3]"), ("S4", "[S4]")):
         yield f"{name}, [{rate(s, 'N1')}], [{rate(s, 'N2')}], [{rate(s, 'L2')}]"
-    yield f"(p = {MAIN['S4']['holm_p']['H3']:.3f})"
+    s4 = MAIN["S4"]["tests"]["H3"]
+    yield f"{fmt(-s4['estimate'], 2)} ({fmt(-s4['high95'], 2)} to {fmt(-s4['low95'], 2)}; p = {MAIN['S4']['holm_p']['H3']:.3f})"
+    yield f"Lost “uh” makes up {fmt(by_type['uh']['gap']['estimate'], 2)} of the {two('gap')}"
+    yield f"it is {fmt(100 * (isolated['L2']['missed'] - isolated['N1']['missed']), sign=True)}"
     yield f"{used('um', 'L2')} per 100 words for L2 and {used('um', 'N1')} for N1"
     yield f"{used('uh', 'L2')} against {used('uh', 'N1')}"
     yield f"“uh” alone accounts for {fmt(by_type['uh']['gap_from_more_filled_pauses']['estimate'], 2)} of the {two('gap_from_more_filled_pauses')}"
