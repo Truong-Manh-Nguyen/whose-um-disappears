@@ -1,10 +1,57 @@
 # Whose "um" disappears?
 
-Work in progress. For the same filled pause ("um" or "uh"), do speech recognisers miss it more often when the speaker is not a native English speaker?
+> For the same filled pause ("um" or "uh"), do speech recognisers miss it more often when the speaker is not a native English speaker?
 
-No results yet. The protocol is not locked, and the main set stays closed until it is (`src/whose_um/lock.py`).
+**For Whisper with a prompt, I found no sign of this, and an average difference larger than 10 points can be ruled out.** It missed 24.0% of filled pauses from second-language (L2) speakers and 24.3% from speakers of UK, US, Irish and South African English. L2 speakers still lost about twice as many per 100 words, because they produced about twice as many. The result does not extend to speech recognisers in general.
 
-## Run
+Draft paper: [paper/paper.pdf](paper/paper.pdf)
+
+## Why this question
+
+"Um" can show that a speaker is undecided, or is looking for a word, sometimes in a second language. Speech recognisers often drop it. If they drop it more often for some speakers, a voice assistant that relies on hesitation will serve those speakers worse.
+
+Two explanations lead to different answers. **A:** filled pauses carry the sounds of the first language, so recognisers miss them at different rates. **B:** recognisers miss everyone's at the same rate, and L2 speakers lose more only because they produce more.
+
+## Result
+
+The main set has 102 speakers and 8,323 filled pauses in unscripted video calls ([EdAcc](https://groups.inf.ed.ac.uk/edacc/)). The protocol was locked before any recogniser was run on it.
+
+| System | N1 missed | L2 missed | L2 minus N1, points (95% interval) | Reading fixed in the protocol |
+|---|---|---|---|---|
+| **S2, primary:** Whisper large-v3 with a prompt | 24.3% | 24.0% | **−0.3 (−7.0 to 6.4)** | Any difference is smaller than 10 points |
+| S1: Whisper large-v3 | 87.7% | 93.6% | +5.9 (−0.1 to 11.8) | Inconclusive |
+| S3: CrisperWhisper 2.0 | 13.6% | 12.3% | −1.3 (−6.1 to 3.5) | Inconclusive |
+| S4: wav2vec 2.0, Switchboard | 31.1% | 26.7% | −4.5 (−15.7 to 6.8) | Inconclusive |
+
+N1: English varieties from the UK, US, Ireland and South Africa (25 speakers). L2: any first language other than English (62 speakers). A third group, N2, has 15 speakers of English varieties from Jamaica, Nigeria, India, Kenya and Ghana. With S2 its miss rate was 27.6%, and the comparison with N1 was inconclusive.
+
+With S2, L2 speakers lost 0.99 filled pauses per 100 words and N1 speakers 0.44. The excess of 0.55 splits into 0.63 from producing more and −0.08 from the miss rate.
+
+![Difference in miss rate between L2 and N1 speakers for four systems](paper/figures/gaps.png)
+
+## Limits
+
+- **One system.** The main result concerns Whisper with one particular prompt.
+- **Default Whisper leans the other way.** S1 missed somewhat more L2 filled pauses. Its main estimate just includes zero, but three of its eight robustness checks do not.
+- **The transcripts may be incomplete.** The listening check found no sign of a difference between groups, but it was weak: the listener heard a filled pause in only 28 of 60 clips whose transcript has one. In the extreme cases that it cannot exclude, the gap for S2 could be anywhere from −29 to +22 points.
+- **Observational data.** Recording quality, topic and speaking style also differ between speakers.
+
+## What is in the repository
+
+| Path | Contents |
+|---|---|
+| `PROTOCOL.md`, `configs/protocol.sha256` | Locked protocol and its hash |
+| `DEVIATIONS.md` | Everything changed after the lock |
+| `configs/` | Speaker groups, pilot conversations, model revisions and settings |
+| `src/whose_um/` | Data checks, recognisers, alignment, statistics, figures |
+| `tests/` | Tests on made-up data, and a check of the paper's numbers against `results/` |
+| `notebooks/` | The Colab notebook used for the main run |
+| `results/` | Aggregate results only |
+| `paper/` | Draft paper, references and figures |
+
+Audio, listening clips, segment-level transcripts, recogniser output and model weights are not included.
+
+## Reproducing
 
 ```bash
 uv venv --python 3.12 .venv && source .venv/bin/activate
@@ -13,12 +60,20 @@ python -m pytest
 python -m whose_um.download data/edacc         # about 7 GB
 python -m whose_um.check_counts data/edacc     # must end with ALL COUNTS MATCH
 python -m whose_um.check_audio data/edacc
-python -m whose_um.run_asr S1 --subset pilot   # S1 to S4, needs a GPU
-python -m whose_um.pilot                       # pooled results and the primary system
+for s in S1 S2 S3 S4; do python -m whose_um.run_asr $s --subset pilot; done
+python -m whose_um.pilot                       # pooled results, picks the primary system
+for s in S1 S2 S3 S4; do python -m whose_um.run_asr $s --subset main; done
+python -m whose_um.analyse --margin 0.10       # results/main.json
+python -m whose_um.explore                     # results/exploratory.json
+python -m whose_um.figures && typst compile paper/paper.typ
 ```
 
-`notebooks/pilot_colab.ipynb` runs the pilot on Google Colab. The mixed-model check needs R with `lme4`.
+The recognisers need a GPU. On a Colab T4 the main set took about 8 hours. The mixed-model check needs R with `lme4`. `typst` is the [Typst](https://typst.app) command-line tool.
+
+## Use of AI tools
+
+The wording of the question came from a suggestion by an AI tool. The author chose the question, set the speaker groups, did the listening check and approved the protocol. Claude (Anthropic) proposed H2 to H4 and the 10-point margin, made the remaining design choices at the author's request, wrote the code, ran the models and the analysis, and drafted the paper and this page. Gemini (Google) commented on the design before the protocol was locked.
 
 ## Licences
 
-EdAcc is CC BY-SA. CrisperWhisper 2.0 weights are for non-commercial research only.
+The code is released under the MIT licence. EdAcc is licensed under CC BY-SA. CrisperWhisper 2.0 weights are licensed for non-commercial research only. Neither is redistributed here.

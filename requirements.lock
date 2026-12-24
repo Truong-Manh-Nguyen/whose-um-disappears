@@ -8,10 +8,14 @@ cffi==2.1.1
     # via soundfile
 charset-normalizer==3.5.3
     # via requests
+contourpy==1.4.0
+    # via matplotlib
 crisperwhisper==2.2.0
     # via whose-um-disappears (pyproject.toml)
 ctranslate2-crisperwhisper==4.7.1.post4
     # via crisperwhisper
+cycler==0.12.1
+    # via matplotlib
 docopt==0.6.2
     # via num2words
 filelock==4.7.0
@@ -19,6 +23,8 @@ filelock==4.7.0
     #   huggingface-hub
     #   torch
     #   transformers
+fonttools==4.69.1
+    # via matplotlib
 fsspec==2026.9.0
     # via
     #   huggingface-hub
@@ -38,8 +44,12 @@ iniconfig==2.3.1
     # via pytest
 jinja2==3.1.6
     # via torch
+kiwisolver==1.5.1
+    # via matplotlib
 markupsafe==3.0.4
     # via jinja2
+matplotlib==3.11.2
+    # via whose-um-disappears (pyproject.toml)
 mpmath==1.3.0
     # via sympy
 networkx==3.7
@@ -50,8 +60,10 @@ numpy==2.5.5
     # via
     #   whose-um-disappears (pyproject.toml)
     #   accelerate
+    #   contourpy
     #   crisperwhisper
     #   ctranslate2-crisperwhisper
+    #   matplotlib
     #   praat-parselmouth
     #   scipy
     #   soundfile
@@ -101,8 +113,11 @@ packaging==26.4
     # via
     #   accelerate
     #   huggingface-hub
+    #   matplotlib
     #   pytest
     #   transformers
+pillow==13.0.0
+    # via matplotlib
 pluggy==1.7.0
     # via pytest
 praat-parselmouth==0.4.7
@@ -115,8 +130,12 @@ pycparser==3.12
     # via cffi
 pygments==2.21.1
     # via pytest
+pyparsing==3.3.4
+    # via matplotlib
 pytest==9.2.0
     # via whose-um-disappears (pyproject.toml)
+python-dateutil==4.0.0
+    # via matplotlib
 pyyaml==6.0.5
     # via
     #   whose-um-disappears (pyproject.toml)
@@ -171,5 +190,9 @@ typing-extensions==4.16.0
     #   huggingface-hub
     #   soundfile
     #   torch
+typst==0.15.2
+    # via whose-um-disappears (pyproject.toml)
+tzdata==2026.6
+    # via python-dateutil
 urllib3==2.8.1
     # via requests
