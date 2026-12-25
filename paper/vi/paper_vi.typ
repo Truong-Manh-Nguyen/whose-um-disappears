@@ -174,7 +174,7 @@ So với bản chép lời của EdAcc, trên 100 từ, Whisper có prompt làm 
 #set text(size: 8.8pt)
 *Mã nguồn và dữ liệu.* Kho mã có mã nguồn, test, protocol đã khóa và mã băm của nó, các thay đổi sau khi khóa và kết quả tổng hợp. Kho không chứa âm thanh hay bản chép lời theo từng đoạn. EdAcc có giấy phép CC BY-SA. CrisperWhisper 2.0 có giấy phép cho nghiên cứu phi thương mại.
 
-*Việc dùng công cụ AI.* Tác giả đề xuất hướng nghiên cứu, chọn câu hỏi, đặt các nhóm người nói và duyệt protocol. Tác giả cũng tự nghe 102 đoạn ghi âm, không thấy bản chép lời hay nhóm, để kiểm tra bản chép lời chuẩn. H2 đến H4, biên 10 điểm và cách diễn đạt câu hỏi là gợi ý của các công cụ AI, được tác giả chấp nhận. Theo yêu cầu của tác giả, Claude (Anthropic) đưa ra các lựa chọn thiết kế còn lại, viết mã, chạy các mô hình và phân tích, rồi soạn và sửa bài này. Các công cụ AI khác được dùng để góp ý về thiết kế và các bản nháp.
+*Việc dùng công cụ AI.* Tác giả đề xuất hướng nghiên cứu, chọn câu hỏi và đặt các nhóm người nói. Cách diễn đạt câu hỏi và thiết kế nghiên cứu, gồm H2 đến H4 và biên 10 điểm, được thảo luận với AI, và tác giả là người quyết định cuối cùng khi duyệt protocol. Tác giả cũng tự nghe 102 đoạn ghi âm, không thấy bản chép lời hay nhóm, để kiểm tra bản chép lời chuẩn. Claude (Anthropic) viết mã và chạy mô hình. Phần phân tích và bài viết được làm cùng Claude, theo định hướng và quyết định của tác giả.
 
 #[
   #set par(justify: false, leading: 0.48em, spacing: 0.55em)

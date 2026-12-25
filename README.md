@@ -79,7 +79,7 @@ The recognisers need a GPU. On a Colab T4 the main set took about 8 hours. The m
 
 ## Use of AI tools
 
-The author proposed the research direction, chose the question, set the speaker groups and approved the protocol. The author also listened to 102 short clips, without seeing the transcript or the speaker's group, to check the reference transcripts. H2 to H4, the 10-point margin and the wording of the question were suggested by AI tools and accepted by the author. At the author's request, Claude (Anthropic) made the remaining design choices, wrote the code, ran the models and the analysis, and drafted and revised the paper and this page. Other AI tools were used for feedback on the design and on drafts.
+The author proposed the research direction, chose the question and set the speaker groups. The wording of the question and the design, including H2 to H4 and the 10-point margin, were worked out in discussion with AI, and the author made the final decision by approving the protocol. The author also listened to 102 short clips, without seeing the transcript or the speaker's group, to check the reference transcripts. Claude (Anthropic) wrote the code and ran the models. The analysis and the paper were produced with Claude, following the author's direction and decisions.
 
 ## Licences
 

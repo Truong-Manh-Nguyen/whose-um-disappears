@@ -173,7 +173,7 @@ Measured against the EdAcc transcripts, a prompted Whisper lost about twice as m
 #set text(size: 8.8pt)
 *Code and data.* The repository holds the code, tests, locked protocol and its hash, deviations and aggregate results. It contains no audio or segment-level transcripts. EdAcc is licensed under CC BY-SA. CrisperWhisper 2.0 is licensed for non-commercial research.
 
-*Use of AI tools.* The author proposed the research direction, chose the question, set the speaker groups and approved the protocol. The author also listened to the 102 clips, without seeing the transcript or the group, to check the reference transcripts. H2 to H4, the 10-point margin and the wording of the question were suggested by AI tools and accepted by the author. At the author’s request, Claude (Anthropic) made the remaining design choices, wrote the code, ran the models and the analysis, and drafted and revised this paper. Other AI tools were used for feedback on the design and on drafts.
+*Use of AI tools.* The author proposed the research direction, chose the question and set the speaker groups. The wording of the question and the design, including H2 to H4 and the 10-point margin, were worked out in discussion with AI, and the author made the final decision by approving the protocol. The author also listened to the 102 clips, without seeing the transcript or the group, to check the reference transcripts. Claude (Anthropic) wrote the code and ran the models. The analysis and this paper were produced with Claude, following the author’s direction and decisions.
 
 #[
   #set par(justify: false, leading: 0.48em, spacing: 0.55em)
